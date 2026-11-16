@@ -13,5 +13,5 @@ pub mod signer_authorization_insecure {
 
 #[derive(Accounts)]
 pub struct LogMessage<'info> {
-    authority: AccountInfo<'info>,
+    authority: AccountInfo<'info>, //Here is the issue
 }
