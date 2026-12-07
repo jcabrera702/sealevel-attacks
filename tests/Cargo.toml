@@ -6,6 +6,9 @@ edition = "2021"
 [[test]]
 name = "challenge_1_data_matching"
 path = "challenge_1_data_matching.rs"
+[[test]]
+name = "challenge_2_owner_checks"
+path = "challenge_2_owner_checks.rs"
 
 [dev-dependencies]
 litesvm = "0.11"

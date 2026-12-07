@@ -9,10 +9,10 @@ declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
 pub mod owner_checks_insecure {
     use super::*;
 
-    pub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {
+    pub fn log_message(ctx: Context<LogMessage>) -> Result<()> {
         let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;
         if ctx.accounts.authority.key != &token.owner {
-            return Err(ProgramError::InvalidAccountData);
+            return Err(ProgramError::InvalidAccountData.into());
         }
         msg!("Your account balance is: {}", token.amount);
         Ok(())

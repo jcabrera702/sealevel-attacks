@@ -1,4 +1,7 @@
+
 [workspace]
+
+
 members = [
     "programs/0-signer-authorization/*",
     "programs/1-account-data-matching/*",
@@ -12,3 +15,4 @@ members = [
     "programs/9-closing-accounts/*",
     "programs/10-sysvar-address-checking/*"
 ]
+exclude = ["tests"]
