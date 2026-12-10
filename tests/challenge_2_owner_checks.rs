@@ -20,4 +20,10 @@ fn test_owner_checks_exploit(){
     
     svm.add_program(program_id, &program_bytes)
         .expect("Failed to load program into LiteSVM");
+
+    let attacker = Keypair:: new();
+    let mint = Address::new_unique();
+    let fake_token_account = Address::new_unique();
+
+    svm.airdrop(&attacker.pubkey(), 1_000_000_000).unwrap();
 }
