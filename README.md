@@ -85,6 +85,14 @@ cargo test --manifest-path tests/Cargo.toml --test challenge_1_data_matching -- 
 * `-- --nocapture` forces Rust's test runner to display `println!` output and on-chain `msg!()` logs in your terminal.
 
 ---
+## Interactive Exploit Labs (Live Study Guides)
+
+| Challenge | Vulnerability | Live Guide |
+| :--- | :--- | :--- |
+| **01** | Account Data Matching | *Coming soon* |
+| **02** | Owner Checks | [Launch Challenge 02 Lab](https://jcabrera702.github.io/sealevel-attacks/programs/2-owner-checks/poc/challenge02.html) |
+
+---
 
 ## Checklist: Porting the Next Legacy Exercise
 
