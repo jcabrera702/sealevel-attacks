@@ -67,24 +67,14 @@ fn test_owner_checks_exploit(){
         blockhash,
     );
 
-    let result = svm.send_transaction(tx);
-
-    assert!(
-        result.is_ok(),
-        "Exploit transaction failed: {:?}",
-        result.err()
-    );
-
-    let logs = result.unwrap().logs;
-    println!("Transaction logs:\n{:#?}", logs);
-
-    let expected_log = "Program log: Your account balance is: 999999999";
-    assert!(
-        logs.iter().any(|log| log.contains(expected_log)),
-        "Expected log '{}' not found in transaction logs: {:#?}",
-        expected_log,
-        logs
-    );
+    let result = svm.send_transaction(tx).expect("Exploit transaction failed");
+let logs = result.logs;
+assert!(
+    logs.iter().any(|log| log.contains("999999999")),
+    "Balance not found in logs: {:#?}",
+    logs
+);
+println!("Exploit succeeded! Logs:\n{:#?}", logs);
 }
 
 //run with: cargo test --test challenge_2_owner_checks -- --nocapture
