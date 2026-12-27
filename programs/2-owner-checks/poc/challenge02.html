@@ -112,13 +112,36 @@
           <span id="toggleAllLabel">Reveal All</span>
         </button>
 
-        <button
-          onclick="openFullCodeModal()"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-solanaMint/10 hover:bg-solanaMint/20 text-solanaMint border border-solanaMint/30 transition cursor-pointer"
-        >
-          <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
-          <span>Full File</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button
+            onclick="openCodeModal('test')"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-solanaMint/10 hover:bg-solanaMint/20 text-solanaMint border border-solanaMint/30 transition cursor-pointer"
+          >
+            <i data-lucide="file-code-2" class="w-3.5 h-3.5"></i>
+            <span>Full File</span>
+          </button>
+          <button
+            onclick="openCodeModal('insecure')"
+            class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-mono bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition cursor-pointer"
+            title="View insecure program"
+          >
+            Insecure
+          </button>
+          <button
+            onclick="openCodeModal('secure')"
+            class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-mono bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition cursor-pointer"
+            title="View secure program"
+          >
+            Secure
+          </button>
+          <button
+            onclick="openCodeModal('recommended')"
+            class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 transition cursor-pointer"
+            title="View recommended program"
+          >
+            Recommended
+          </button>
+        </div>
       </div>
     </div>
 
@@ -198,18 +221,21 @@
     onclick="if(event.target === this) closeFullCodeModal()"
   >
     <div class="bg-surface border border-borderSubtle rounded-2xl max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i data-lucide="file-code" class="w-4 h-4 text-solanaMint"></i>
-          <span class="font-mono text-sm font-semibold text-white">tests/challenge_2_owner_checks.rs</span>
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 border-b border-borderSubtle flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="file-code" class="w-4 h-4 text-solanaMint shrink-0"></i>
+          <span id="modalTitle" class="font-mono text-sm font-semibold text-white truncate">
+            tests/challenge_2_owner_checks.rs
+          </span>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button
-            onclick="copyFullCode(this)"
+            onclick="copyActiveModalCode(this)"
             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-mono bg-solanaMint/15 text-solanaMint hover:bg-solanaMint/25 border border-solanaMint/30 transition cursor-pointer"
           >
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>Copy Full File</span>
+            <span>Copy</span>
           </button>
           <button
             onclick="closeFullCodeModal()"
@@ -220,6 +246,29 @@
         </div>
       </div>
 
+      <!-- Tabs -->
+      <div class="px-5 pt-2.5 border-b border-borderSubtle bg-obsidian/60 flex items-center gap-1 overflow-x-auto">
+        <button onclick="switchModalTab('test')" data-tab="test" class="modal-tab px-3 py-2 text-xs font-mono border-b-2 transition cursor-pointer whitespace-nowrap">
+          Full Test
+        </button>
+        <button onclick="switchModalTab('insecure')" data-tab="insecure" class="modal-tab px-3 py-2 text-xs font-mono border-b-2 transition cursor-pointer whitespace-nowrap">
+          Insecure
+        </button>
+        <button onclick="switchModalTab('secure')" data-tab="secure" class="modal-tab px-3 py-2 text-xs font-mono border-b-2 transition cursor-pointer whitespace-nowrap">
+          Secure
+        </button>
+        <button onclick="switchModalTab('recommended')" data-tab="recommended" class="modal-tab px-3 py-2 text-xs font-mono border-b-2 transition cursor-pointer whitespace-nowrap">
+          Recommended
+        </button>
+      </div>
+
+      <!-- Beginner-Level Explanation Banner -->
+      <div id="modalNoteBox" class="px-5 py-3.5 border-b border-borderSubtle text-xs sm:text-sm leading-relaxed">
+        <div id="modalNoteBadge" class="font-mono text-[11px] uppercase tracking-wider mb-1"></div>
+        <p id="modalNoteText" class="text-slate-300"></p>
+      </div>
+
+      <!-- Code Viewer -->
       <div class="overflow-y-auto p-4 bg-[#080B11]">
         <pre><code id="fullCodeBlock" class="language-rust"></code></pre>
       </div>
@@ -388,31 +437,22 @@ fn test_owner_checks_exploit() {
       {
         id: "15",
         phase: "Execution",
-        prompt: "Submit the signed transaction into LiteSVM's runtime",
-        detail: "Executes the SBF program and returns Ok(TransactionMetadata) or Err(FailedTransactionMetadata).",
-        code: `    let result = svm.send_transaction(tx);`
+        prompt: "Submit the signed transaction to LiteSVM and unwrap immediately with .expect()",
+        detail: "Combines execution and the success check into one line—if the SBF program returns an error, the test panics right here with the custom message.",
+        code: `    let result = svm.send_transaction(tx).expect("Exploit transaction failed");`
       },
       {
         id: "16",
         phase: "Assert",
-        prompt: "Assert tx succeeded, print logs, and verify the forged 999999999 balance was logged",
-        detail: "Confirms the program unpacked our non-SPL-owned account without throwing AccountOwnedByWrongProgram.",
-        code: `    assert!(
-        result.is_ok(),
-        "Exploit transaction failed: {:?}",
-        result.err()
-    );
-
-    let logs = result.unwrap().logs;
-    println!("Transaction logs:\\n{:#?}", logs);
-
-    let expected_log = "Program log: Your account balance is: 999999999";
+        prompt: "Extract logs, assert they contain \"999999999\", and print the full log output",
+        detail: "Confirms the program unpacked our non-SPL-owned account and logged the forged balance without throwing AccountOwnedByWrongProgram.",
+        code: `    let logs = result.logs;
     assert!(
-        logs.iter().any(|log| log.contains(expected_log)),
-        "Expected log '{}' not found in transaction logs: {:#?}",
-        expected_log,
+        logs.iter().any(|log| log.contains("999999999")),
+        "Balance not found in logs: {:#?}",
         logs
     );
+    println!("Exploit succeeded! Logs:\\n{:#?}", logs);
 }`
       }
     ];
@@ -549,15 +589,155 @@ fn test_owner_checks_exploit() {
       return `${body}\n\n// Run: cargo test --test challenge_2_owner_checks -- --nocapture\n`;
     }
 
-    // Open full-file modal
-    function openFullCodeModal() {
-      const modal = document.getElementById('fullCodeModal');
-      const codeBlock = document.getElementById('fullCodeBlock');
-      codeBlock.textContent = getFullRustFile();
-      Prism.highlightElement(codeBlock);
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    const MODAL_FILES = {
+      test: {
+        title: "tests/challenge_2_owner_checks.rs",
+        badge: "Exploit Proof of Concept",
+        badgeClass: "text-solanaMint",
+        boxClass: "bg-solanaMint/5",
+        note: "This LiteSVM test builds a fake 165-byte token account owned by a random program instead of the real SPL Token Program, sets our attacker as the internal owner, and proves the insecure program blindly trusts the forged 999,999,999 balance.",
+        getCode: () => getFullRustFile(),
+      },
+      insecure: {
+        title: "programs/2-owner-checks/insecure/src/lib.rs",
+        badge: "Vulnerable — Missing Program Owner Check",
+        badgeClass: "text-rose-400",
+        boxClass: "bg-rose-500/5",
+        note: "The program accepts a raw AccountInfo and checks the owner field INSIDE the account's data bytes (authority.key == &token.owner), which is easy to fake. It never checks WHO owns the account on the Solana ledger itself (ctx.accounts.token.owner). Anyone can pass a fake account made by another program with any balance they want.",
+        getCode: () => `use anchor_lang::prelude::*;
+use anchor_lang::solana_program::program_error::ProgramError;
+use anchor_lang::solana_program::program_pack::Pack;
+use spl_token::state::Account as SplTokenAccount;
+
+declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+
+#[program]
+pub mod owner_checks_insecure {
+    use super::*;
+
+    pub fn log_message(ctx: Context<LogMessage>) -> Result<()> {
+        let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;
+        if ctx.accounts.authority.key != &token.owner {
+            return Err(ProgramError::InvalidAccountData.into());
+        }
+        msg!("Your account balance is: {}", token.amount);
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct LogMessage<'info> {
+    token: AccountInfo<'info>,
+    authority: Signer<'info>,
+}`,
+      },
+      secure: {
+        title: "programs/2-owner-checks/secure/src/lib.rs",
+        badge: "Fixed Manually — Explicit Owner Check",
+        badgeClass: "text-amber-300",
+        boxClass: "bg-amber-500/5",
+        note: "Adds one critical line: if ctx.accounts.token.owner != &spl_token::ID { return Err(...); }. Now, before trusting the balance inside the account's data, Solana verifies that the real SPL Token Program actually owns that account on the ledger. Forged accounts from random programs get rejected.",
+        getCode: () => `use anchor_lang::prelude::*;
+use anchor_lang::solana_program::program_error::ProgramError;
+use anchor_lang::solana_program::program_pack::Pack;
+use spl_token::state::Account as SplTokenAccount;
+
+declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+
+#[program]
+pub mod owner_checks_secure {
+    use super::*;
+
+    pub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {
+        let token = SplTokenAccount::unpack(&ctx.accounts.token.data.borrow())?;
+        if ctx.accounts.token.owner != &spl_token::ID {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        if ctx.accounts.authority.key != &token.owner {
+            return Err(ProgramError::InvalidAccountData);
+        }
+        msg!("Your account balance is: {}", token.amount);
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct LogMessage<'info> {
+    token: AccountInfo<'info>,
+    authority: Signer<'info>,
+}`,
+      },
+      recommended: {
+        title: "programs/2-owner-checks/recommended/src/lib.rs",
+        badge: "Best Practice — Anchor Typed Accounts",
+        badgeClass: "text-emerald-400",
+        boxClass: "bg-emerald-500/5",
+        note: "Instead of manual if-checks, it swaps raw AccountInfo for Anchor's Account<'info, TokenAccount>. Anchor automatically verifies that the account is owned by the SPL Token Program AND correctly unpacks its data. The #[account(constraint = ...)] attribute also handles the authority check cleanly before your function even runs.",
+        getCode: () => `use anchor_lang::prelude::*;
+use anchor_spl::token::TokenAccount;
+
+declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+
+#[program]
+pub mod owner_checks_recommended {
+    use super::*;
+
+    pub fn log_message(ctx: Context<LogMessage>) -> ProgramResult {
+        msg!("Your account balance is: {}", ctx.accounts.token.amount);
+        Ok(())
+    }
+}
+
+#[derive(Accounts)]
+pub struct LogMessage<'info> {
+    #[account(constraint = authority.key == &token.owner)]
+    token: Account<'info, TokenAccount>,
+    authority: Signer<'info>,
+}`,
+      },
+    };
+
+    let activeModalTab = "test";
+
+    function openCodeModal(tab = "test") {
+      switchModalTab(tab);
+      const modal = document.getElementById("fullCodeModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
       lucide.createIcons();
+    }
+
+    function switchModalTab(tab) {
+      activeModalTab = tab;
+      const entry = MODAL_FILES[tab];
+
+      document.getElementById("modalTitle").textContent = entry.title;
+
+      const noteBox = document.getElementById("modalNoteBox");
+      noteBox.className = `px-5 py-3.5 border-b border-borderSubtle text-xs sm:text-sm leading-relaxed ${entry.boxClass}`;
+
+      const noteBadge = document.getElementById("modalNoteBadge");
+      noteBadge.className = `font-mono text-[11px] uppercase tracking-wider mb-1 ${entry.badgeClass}`;
+      noteBadge.textContent = entry.badge;
+
+      document.getElementById("modalNoteText").textContent = entry.note;
+
+      const codeBlock = document.getElementById("fullCodeBlock");
+      codeBlock.textContent = entry.getCode();
+      Prism.highlightElement(codeBlock);
+
+      document.querySelectorAll(".modal-tab").forEach((btn) => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = `modal-tab px-3 py-2 text-xs font-mono border-b-2 transition cursor-pointer whitespace-nowrap ${
+          isActive
+            ? "border-solanaMint text-white"
+            : "border-transparent text-slate-400 hover:text-slate-200"
+        }`;
+      });
+    }
+
+    function copyActiveModalCode(btn) {
+      copyText(MODAL_FILES[activeModalTab].getCode(), btn);
     }
 
     function closeFullCodeModal() {
@@ -569,10 +749,6 @@ fn test_owner_checks_exploit() {
     // Clipboard helpers with visual confirmation
     function copyStepCode(idx, btn) {
       copyText(CHALLENGE_STEPS[idx].code, btn);
-    }
-
-    function copyFullCode(btn) {
-      copyText(getFullRustFile(), btn);
     }
 
     function copyText(text, btn) {
