@@ -89,7 +89,8 @@ cargo test --manifest-path tests/Cargo.toml --test challenge_1_data_matching -- 
 
 | Challenge | Vulnerability | Live Guide |
 | :--- | :--- | :--- |
-| **01** | Account Data Matching | *Coming soon* |
+| **00** | Signer Authorization | [Launch Challenge 00 Lab](https://jcabrera702.github.io/sealevel-attacks/programs/0-signer-authorization/poc/challenge0.html) |
+| **01** | Account Data Matching | [Launch Challenge 01 Lab](https://jcabrera702.github.io/sealevel-attacks/programs/1-account-data-matching/poc/challenge01.html) |
 | **02** | Owner Checks | [Launch Challenge 02 Lab](https://jcabrera702.github.io/sealevel-attacks/programs/2-owner-checks/poc/challenge02.html) |
 
 ---
